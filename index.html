@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MISSION: EARTH RESCUE</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#22c55e;--b:#0ea5e9;--t:#14d9c4;--p:#8b5cf6;--bg:#041b2d}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;color:#eafff8;min-height:100vh;line-height:1.5;background:radial-gradient(circle at 15% 0,#0b6a70 0,transparent 45%),radial-gradient(circle at 95% 15%,#4c2a9a 0,transparent 40%),var(--bg)}
+#app{max-width:900px;margin:auto;padding:14px}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(20,217,196,.35);border-radius:22px;padding:20px;margin:14px 0;backdrop-filter:blur(6px);animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.05;background:linear-gradient(90deg,var(--g),var(--t),var(--b),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.4rem;margin:6px 0 10px}p{margin:6px 0}small{opacity:.8}
+.center{text-align:center}
+.earth{width:min(240px,60vw);animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 0 30px #14d9c4)}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--t);background:#06283d;color:#fff;font:inherit;margin:8px 0}
+label{display:block;margin-top:12px;font-weight:600}
+.btn{background:linear-gradient(90deg,var(--g),var(--t));color:#032a22;border:0;border-radius:999px;padding:13px 26px;font:600 1rem inherit;font-family:inherit;cursor:pointer;margin:8px 6px 4px 0;transition:.2s;box-shadow:0 6px 20px rgba(20,217,196,.35)}
+.btn:hover{transform:translateY(-2px) scale(1.03)}.btn.alt{background:linear-gradient(90deg,var(--b),var(--p));color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+.how div,.mc{background:rgba(6,40,61,.7);border-radius:16px;padding:12px;border-left:4px solid var(--p)}
+.hud{display:flex;gap:12px;align-items:center;background:rgba(6,40,61,.85);border:1px solid var(--t);border-radius:20px;padding:10px 14px;position:sticky;top:8px;z-index:5}
+.av{font-size:2rem;background:linear-gradient(135deg,var(--p),var(--b));border-radius:50%;width:52px;height:52px;display:grid;place-items:center}
+.hi{flex:1}.st{text-align:right;font-size:.9rem}
+.bar{height:10px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--t),var(--b));transition:width .5s}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.lv{border-radius:22px;padding:18px;border:2px solid rgba(255,255,255,.25);transition:.25s}
+.lv:hover:not(.lock){transform:translateY(-4px) rotate(-.5deg);border-color:#fff}.lv.lock{opacity:.5;filter:grayscale(.7)}
+.lv .ic{font-size:2.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.mc b{display:block;margin-bottom:4px}.mc span{font-size:1.6rem}
+.top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}.tag{display:block;margin:10px 0 2px;color:var(--t)}
+.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(6,40,61,.8);color:#fff;font:inherit;cursor:pointer;transition:.2s}
+.opt:hover:not(:disabled){border-color:var(--t);transform:translateX(4px)}
+.opt.ok{background:#14803a;border-color:#4ade80;animation:pop .4s}.opt.no{background:#9a2a4b;border-color:#fb7185;animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fb{border-radius:16px;padding:14px;margin-top:10px;animation:in .3s}.good{background:rgba(34,197,94,.2);border:1px solid #4ade80}.bad{background:rgba(244,63,94,.2);border:1px solid #fb7185}
+.big{font-size:4rem}.badge{display:inline-block;background:linear-gradient(90deg,var(--p),var(--b));border-radius:999px;padding:8px 16px;margin:4px;font-weight:600}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.pred{font-size:1.8rem;font-weight:600;color:var(--t)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.stats div{background:rgba(6,40,61,.7);border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font-size:1.5rem}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;padding:10px 20px;border-radius:999px;z-index:20;animation:in .3s}
+.cf{position:fixed;top:-30px;font-size:1.6rem;z-index:15;pointer-events:none;animation:fall 2.6s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.card,.hud{background:#fff;border-color:#999;color:#000}.noprint,.hud{display:none}h1{color:#000;background:none}}
+</style></head><body><div id="app"></div>
+<script>
+const K='mer_v1',$=s=>document.querySelector(s),app=$('#app');
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={name:'',xp:0,coins:0,best:[0,0,0,0,0],clear:[0,0,0,0,0],refl:{}},R={};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(x){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}};
+const TL={M:'Pilihan Ganda',B:'Benar atau Salah',K:'Identifikasi Kasus',S:'Situasi Sehari-hari'},BS=['Benar','Salah'];
+const LV=[
+{n:'THE POLLUTION ALERT',loc:'Kota Metropolitan',ic:'🏙️',c:'#0ea5e9,#8b5cf6',bd:'Pollution Detective',bi:'🔍',story:'Sirene berbunyi di Kota Metropolitan. Langit kelabu, sungai keruh, dan sampah menumpuk. Markas Penjaga Bumi mengirimmu untuk menyelidiki sumbernya.',goal:'Jelaskan pengertian pencemaran dan kenali penyebabnya. Jawab 5 pertanyaan.',cards:[['🌍','Pengertian','Pencemaran lingkungan adalah masuknya makhluk hidup, zat, energi, atau komponen lain ke lingkungan oleh kegiatan manusia atau proses alam, sehingga kualitas lingkungan turun melampaui baku mutu dan tidak sesuai peruntukannya.'],['☣️','Polutan','Polutan adalah zat pencemar. Suatu zat disebut polutan jika jumlahnya melebihi batas dan merusak lingkungan atau makhluk hidup.'],['🏭','Penyebab oleh manusia','Limbah industri, asap kendaraan, limbah rumah tangga (deterjen, sampah), pestisida dan pupuk berlebihan, serta sampah plastik.'],['🌋','Penyebab alami','Letusan gunung api (abu dan gas), kebakaran hutan akibat petir, dan banjir yang membawa lumpur dan sampah.']]},
+{n:'SAVE THE RIVER',loc:'Sungai yang Tercemar',ic:'🏞️',c:'#14d9c4,#0ea5e9',bd:'River Guardian',bi:'🌊',story:'Sungai yang dulu jernih kini berbau dan berbusa. Ikan mengambang, warga mulai gatal dan diare. Kamu harus menemukan sumber pencemarnya dan memilih tindakan penyelamatan.',goal:'Pelajari pencemaran air, pilah sumber pencemarnya, dan tentukan tindakan penyelamatan. 5 tantangan.',cards:[['💧','Sumber','Limbah domestik (deterjen, tinja, sampah), industri (logam berat, zat warna), pertanian (pupuk, pestisida), dan tumpahan minyak.'],['🔬','Karakteristik','Air berbau, keruh, berubah warna; kadar oksigen terlarut (DO) turun; BOD dan COD naik; pH menyimpang; mengandung logam berat.'],['🌿','Eutrofikasi','Nitrat dan fosfat berlebih memicu ledakan alga dan eceng gondok. Saat mati, bakteri aerob menguraikannya dan memakai banyak oksigen sehingga ikan mati.'],['🛡️','Dampak dan pencegahan','Dampak: diare, kolera, gatal, dan biomagnifikasi merkuri (kasus Minamata). Cegah: bangun IPAL, kurangi deterjen berfosfat, jangan buang sampah ke sungai.']]},
+{n:'CLEAR THE SKY',loc:'Kota Berkualitas Udara Buruk',ic:'🌫️',c:'#8b5cf6,#0ea5e9',bd:'Air Protector',bi:'🌬️',story:'Kabut asap menyelimuti kota. Anak-anak batuk dan matahari tampak redup. Penjaga Bumi membutuhkan analisismu tentang penyebab, dampak, dan solusinya.',goal:'Kenali penyebab, dampak, dan pencegahan pencemaran udara. Selesaikan kuis dan pilih solusi tepat.',cards:[['💨','Sumber','Gas buang kendaraan, cerobong pabrik, pembakaran sampah dan hutan, serta asap rokok.'],['🧪','Polutan utama','CO (berikatan dengan hemoglobin lebih kuat daripada O₂), CO₂, SO₂, NOx, CFC, partikulat PM2.5, dan timbal (Pb).'],['🌧️','Dampak','Hujan asam (SO₂ dan NOx), efek rumah kaca (CO₂ dan CH₄), penipisan ozon (CFC), ISPA, dan asma.'],['🚲','Pencegahan','Naik angkutan umum atau sepeda, uji emisi, penghijauan, tidak membakar sampah, dan memakai teknologi bebas CFC.']]},
+{n:'HEAL THE EARTH',loc:'Hutan dan Lahan Tercemar',ic:'🌳',c:'#22c55e,#14d9c4',bd:'Earth Healer',bi:'🌱',story:'Di tepi hutan, tanah menjadi tandus. Plastik dan limbah kimia bertebaran. Pulihkan lahan ini dengan memilah sampah dan memilih metode penanganan yang tepat.',goal:'Pahami pencemaran tanah, pilah sampah, dan tentukan penanganannya. 5 tantangan.',cards:[['🗑️','Sumber','Sampah plastik, limbah B3 (baterai, logam berat), pestisida dan pupuk kimia berlebih, serta limbah industri dan tambang.'],['🔬','Karakteristik','Plastik butuh puluhan hingga ratusan tahun untuk terurai. Tanah menjadi tandus, pH berubah, organisme tanah mati.'],['⚠️','Dampak','Kesuburan turun, air tanah tercemar, zat beracun masuk rantai makanan, dan tumpukan sampah menjadi sarang penyakit.'],['♻️','Penanganan','3R (reduce, reuse, recycle), kompos, bioremediasi (mikroorganisme), fitoremediasi (tumbuhan), pengelolaan limbah B3, dan pertanian organik.']]},
+{n:'FINAL EARTH RESCUE',loc:'Pusat Kendali Lingkungan',ic:'🛰️',c:'#8b5cf6,#22c55e',bd:'Ultimate Earth Hero',bi:'🏆',story:'Semua alarm menyala di pusat kendali. Bumi menunggu keputusan terakhirmu. Gabungkan semua pengetahuanmu untuk memulihkan bumi.',goal:'Jawab 10 soal campuran. Raih skor minimal 70 untuk menyelamatkan bumi.',cards:[['🧬','Dampak ekosistem','Keanekaragaman hayati turun, rantai makanan terganggu, dan polutan terakumulasi lewat biomagnifikasi.'],['❤️','Dampak kesehatan','Diare, ISPA, keracunan logam berat (Pb merusak saraf, Hg), dan kanker akibat zat karsinogen.'],['🤝','Penanggulangan','Aturan dan AMDAL, pengolahan limbah, teknologi ramah lingkungan, edukasi, dan 3R.'],['🎯','Misi akhir','Soal mencakup semua materi. Nyawa tidak menghentikan misi ini, skor akhir yang menentukan.']]}];
+/* [level,tipe,soal,pilihan,indeks benar,penjelasan] */
+const Q=[
+[0,'M','Pencemaran lingkungan terjadi ketika...',['Zat atau energi masuk ke lingkungan hingga melampaui baku mutu dan merusak kualitas lingkungan','Hujan turun terus-menerus','Pohon tumbuh sangat rapat','Suhu turun pada malam hari'],0,'Pencemaran adalah masuknya komponen asing ke lingkungan sehingga kualitasnya turun melampaui baku mutu.'],
+[0,'B','Letusan gunung api dapat menjadi penyebab pencemaran alami.',BS,0,'Abu dan gas vulkanik (misalnya SO₂) adalah polutan dari proses alam.'],
+[0,'M','Zat yang menyebabkan pencemaran disebut...',['Nutrien','Polutan','Dekomposer','Produsen'],1,'Polutan adalah zat atau energi pencemar.'],
+[0,'K','Sebuah pabrik membuang limbah cair tanpa pengolahan ke selokan. Jenis pencemaran yang paling mungkin terjadi adalah...',['Pencemaran udara oleh CO₂','Pencemaran air oleh limbah industri','Pencemaran suara','Pencemaran tanah oleh kompos'],1,'Limbah cair yang dibuang ke saluran air mencemari air.'],
+[0,'B','Semua zat yang masuk ke lingkungan otomatis disebut polutan.',BS,1,'Zat disebut polutan jika melampaui batas dan berdampak merusak. Oksigen di udara bukan polutan.'],
+[0,'S','Penyebab utama meningkatnya pencemaran di kota besar adalah...',['Banyaknya kendaraan, industri, dan sampah rumah tangga','Banyaknya taman kota','Cuaca yang cerah','Sedikitnya penduduk'],0,'Aktivitas manusia seperti transportasi, industri, dan sampah menghasilkan banyak polutan.'],
+[1,'M','Kelebihan nitrat dan fosfat di perairan memicu...',['Biomagnifikasi','Eutrofikasi','Hujan asam','Erosi'],1,'Nutrien berlebih memicu ledakan alga (eutrofikasi).'],
+[1,'M','Ikan mati saat terjadi ledakan alga terutama karena...',['Air menjadi terlalu dingin','Kadar oksigen terlarut (DO) turun','Air menjadi terlalu jernih','Cahaya matahari berlebih'],1,'Penguraian alga mati oleh bakteri aerob menghabiskan oksigen terlarut.'],
+[1,'B','Semakin tinggi BOD suatu air, semakin banyak bahan organik pencemar di dalamnya.',BS,0,'BOD menunjukkan oksigen yang dibutuhkan mikroorganisme untuk menguraikan bahan organik.'],
+[1,'K','Air sungai di dekat pabrik tekstil berwarna pekat, berbau, dan ikan mati. Dugaan penyebab yang paling tepat adalah...',['Limbah zat warna dan bahan kimia industri','Hujan deras','Pasang surut air laut','Banyaknya tanaman air sehat'],0,'Zat warna dan bahan kimia industri menurunkan kualitas air dan meracuni biota.'],
+[1,'S','Tindakan terbaik untuk menyelamatkan sungai di lingkunganmu adalah...',['Membuang sampah ke sungai agar hanyut','Membangun IPAL dan berhenti membuang sampah ke sungai','Membakar sampah di tepi sungai','Menambah pabrik di bantaran'],1,'IPAL mengolah limbah sebelum dibuang, dan sampah tidak boleh dibuang ke sungai.'],
+[1,'M','Merkuri yang mencemari perairan akan paling pekat pada...',['Fitoplankton','Ikan kecil','Predator puncak seperti ikan besar','Air itu sendiri'],2,'Biomagnifikasi: kadar polutan meningkat pada tiap tingkat trofik dan tertinggi pada predator puncak.'],
+[2,'M','Gas hasil pembakaran tidak sempurna yang berikatan dengan hemoglobin adalah...',['CO','CO₂','O₂','N₂'],0,'CO berikatan dengan hemoglobin lebih kuat daripada O₂ sehingga pengangkutan oksigen terganggu.'],
+[2,'M','Hujan asam terutama disebabkan oleh gas...',['SO₂ dan NOx','He dan Ne','O₂ dan N₂','H₂ dan Ar'],0,'SO₂ dan NOx bereaksi dengan uap air membentuk asam sulfat dan asam nitrat.'],
+[2,'B','CFC menyebabkan penipisan lapisan ozon.',BS,0,'CFC melepaskan klorin di stratosfer yang menguraikan ozon.'],
+[2,'M','Meningkatnya CO₂ dan CH₄ di atmosfer menyebabkan...',['Hujan asam','Pemanasan global akibat efek rumah kaca','Penipisan ozon','Eutrofikasi'],1,'CO₂ dan CH₄ adalah gas rumah kaca yang menahan panas.'],
+[2,'K','Warga di tepi jalan raya padat sering batuk dan sesak napas. Penyebab yang paling mungkin adalah...',['Partikulat dan gas buang kendaraan','Limbah deterjen','Sampah organik','Pupuk kandang'],0,'Partikulat PM2.5 dan gas buang dapat memicu ISPA dan asma.'],
+[2,'S','Cara mengurangi pencemaran udara dari aktivitas sehari-hari adalah...',['Membakar sampah di halaman','Memakai angkutan umum atau sepeda dan menanam pohon','Membiarkan mesin menyala lama','Memakai kendaraan tanpa uji emisi'],1,'Mengurangi emisi dan menambah tumbuhan penyerap CO₂ membantu udara bersih.'],
+[3,'M','Sampah plastik sulit terurai karena...',['Tersusun dari polimer sintetis yang sulit diuraikan mikroorganisme','Terlalu ringan','Berwarna cerah','Berasal dari tumbuhan'],0,'Polimer sintetis tidak mudah diurai dekomposer sehingga bertahan puluhan hingga ratusan tahun.'],
+[3,'M','Pestisida berlebihan di lahan pertanian dapat...',['Menyuburkan semua organisme tanah','Membunuh cacing dan mikroba tanah serta menurunkan kesuburan','Menambah oksigen tanah','Menurunkan suhu tanah'],1,'Pestisida membunuh organisme non-target yang menjaga kesuburan tanah.'],
+[3,'B','Sampah organik rumah tangga dapat diolah menjadi kompos.',BS,0,'Dekomposer mengurai sampah organik menjadi kompos.'],
+[3,'M','Pemanfaatan mikroorganisme untuk menguraikan zat pencemar di tanah disebut...',['Fotosintesis','Bioremediasi','Eutrofikasi','Biomagnifikasi'],1,'Bioremediasi memakai mikroorganisme untuk memulihkan lahan tercemar.'],
+[3,'K','Baterai bekas ditemukan bercampur sampah dapur. Penanganan yang tepat adalah...',['Dikubur di kebun','Dipisahkan dan diserahkan ke pengelolaan limbah B3','Dibakar','Dibuang ke sungai'],1,'Baterai mengandung logam berat sehingga tergolong limbah B3.'],
+[3,'S','Prinsip 3R dalam mengurangi sampah adalah...',['Reduce, Reuse, Recycle','Rebuild, Remove, Release','Read, Rewrite, Repeat','Reject, Run, Rest'],0,'3R: mengurangi, memakai ulang, dan mendaur ulang.'],
+[4,'M','Timbal (Pb) yang masuk ke tubuh dalam jumlah berlebih terutama merusak...',['Sistem saraf','Rambut saja','Kuku saja','Tulang telinga luar'],0,'Timbal bersifat neurotoksik, terutama berbahaya bagi anak.'],
+[4,'B','Pencemaran lingkungan hanya merugikan manusia dan tidak memengaruhi ekosistem.',BS,1,'Pencemaran menurunkan keanekaragaman hayati dan mengganggu rantai makanan.'],
+[4,'M','Upaya jangka panjang paling efektif mengatasi pencemaran adalah...',['Menambah polutan lalu membersihkannya','Mengurangi sumber pencemar dan mengolah limbah sebelum dibuang','Menutup mata terhadap masalah','Memindahkan sampah ke lahan kosong'],1,'Pencegahan di sumber dan pengolahan limbah lebih efektif dan murah daripada pemulihan.'],
+[4,'K','Permukaan kolam ikan menjadi hijau pekat dan ikan mengap-mengap di pagi hari. Penyebab paling mungkin...',['Eutrofikasi oleh pupuk dan sisa pakan berlebih','Hujan asam','Penipisan ozon','Efek rumah kaca'],0,'Nutrien berlebih memicu blooming alga yang menurunkan oksigen terlarut.']];
+const RQ=['Apa pengetahuan baru yang kamu dapatkan dari permainan ini?','Jenis pencemaran apa yang paling sering kamu temukan di lingkungan sekitar?','Apa dampak pencemaran lingkungan terhadap kehidupan manusia dan makhluk hidup?','Tindakan apa yang dapat kamu lakukan untuk mengurangi pencemaran?','Setelah memainkan game ini, apakah kamu merasa lebih memahami materi pencemaran lingkungan? Jelaskan.'];
+const earth='<svg viewBox="0 0 200 200" class="earth" role="img" aria-label="Bumi"><defs><radialGradient id="eg" cx=".35" cy=".3"><stop offset="0" stop-color="#7ff0ff"/><stop offset="1" stop-color="#0a5fb0"/></radialGradient></defs><circle cx="100" cy="100" r="90" fill="url(#eg)"/><path d="M50 70q20-25 45-10t-5 30-35 5zM110 120q25-10 40 10t-15 35-30-20z" fill="#2fd16b"/><circle cx="100" cy="100" r="95" fill="none" stroke="#14d9c4" stroke-opacity=".5" stroke-width="3"/></svg>';
+function render(h,hd=1){app.innerHTML=(hd?hud():'')+h;scrollTo(0,0)}
+function hud(){return `<div class="hud"><div class="av">🧑‍🔬</div><div class="hi"><b>${e(S.name)}</b> <small>Lv ${1+(S.xp/100|0)} — ${S.xp} XP</small><div class="bar"><i style="width:${S.xp%100}%"></i></div></div><div class="st">🪙 ${S.coins}<br>🏅 ${S.clear.filter(Boolean).length}/5</div></div>`}
+function toast(t){let d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function confetti(){const em=['🌿','💧','⭐','🌍','✨','🍃'];for(let i=0;i<32;i++){let s=document.createElement('span');s.className='cf';s.textContent=em[i%6];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+function intro(){render(`<div class="card center"><h1>MISSION: EARTH RESCUE</h1><p><b>Petualangan Menyelamatkan Bumi</b></p>${earth}
+<p>Kamu adalah ilmuwan muda yang direkrut Penjaga Bumi. Kota, sungai, udara, dan tanah sedang terancam pencemaran. Jelajahi 5 wilayah, pelajari penyebabnya, dan pulihkan bumi!</p>
+<label for="nm">Nama ilmuwan muda</label><input id="nm" maxlength="24" placeholder="Tulis namamu" value="${e(S.name)}">
+<button class="btn" onclick="go()">MULAI PETUALANGAN</button></div>
+<div class="card"><h2>Cara bermain</h2><div class="how"><div>🗺️ Pilih misi di peta. Selesaikan berurutan.</div><div>📖 Baca cerita dan materi singkat tiap level.</div><div>❓ Jawab tantangan. Benar dapat XP dan koin.</div><div>❤️ Kamu punya 3 nyawa tiap percobaan.</div><div>🏅 Skor minimal 60 untuk Level 1-4, dan 70 untuk Level 5.</div><div>📝 Setelah selesai, isi refleksi dan lihat hasil akhir.</div></div></div>`,0)}
+function go(){S.name=($('#nm').value.trim()||'Ilmuwan Muda').slice(0,24);save();map()}
+function map(){render(`<div class="card"><h2>🗺️ Peta Misi</h2><p>Selamat datang, ${e(S.name)}! Pilih misimu.</p></div><div class="map">${LV.map((L,i)=>{const lk=i>0&&!S.clear[i-1];return `<div class="lv ${lk?'lock':''}" style="background:linear-gradient(135deg,${L.c})"><div class="ic">${lk?'🔒':L.ic}</div><b>Level ${i+1}: ${L.n}</b><p><small>${L.loc}</small></p><p>${S.clear[i]?'✅ Selesai — skor terbaik '+S.best[i]:lk?'Selesaikan level sebelumnya':'Siap dimainkan'}</p><button class="btn alt" ${lk?'disabled':''} onclick="story(${i})">${S.clear[i]?'Main ulang':'Mulai misi'}</button></div>`}).join('')}</div>${S.clear.every(Boolean)?'<div class="card center"><h2>🎉 Semua misi selesai!</h2><button class="btn" onclick="reflect()">Isi Refleksi</button><button class="btn alt" onclick="result()">Lihat Hasil Akhir</button></div>':''}<button class="btn alt noprint" onclick="intro()">Beranda</button>`)}
+function story(i){const L=LV[i];render(`<div class="card" style="background:linear-gradient(135deg,${L.c})"><div class="big">${L.ic}</div><h2>Level ${i+1}: ${L.n}</h2><p><small>📍 ${L.loc}</small></p><p>${L.story}</p><p><b>🎯 Tujuan misi:</b> ${L.goal}</p></div><div class="card"><h2>📖 Materi singkat</h2><div class="cards">${L.cards.map(c=>`<div class="mc"><span>${c[0]}</span><b>${c[1]}</b>${c[2]}</div>`).join('')}</div><button class="btn" onclick="quiz(${i})">MULAI TANTANGAN</button><button class="btn alt" onclick="map()">Peta Misi</button></div>`)}
+function quiz(i){const p=i<4?Q.filter(q=>q[0]==i):Q;R={i,qs:sh(p).slice(0,i<4?5:10).map(q=>{let o=q[3].map((t,k)=>[t,k==q[4]]);if(q[1]!='B')o=sh(o);return{t:q[1],q:q[2],o,x:q[5]}}),n:0,ok:0,lives:3,xp:0,c:0,done:0};ask()}
+const hearts=l=>'❤️'.repeat(Math.max(l,0))+'🖤'.repeat(3-Math.max(l,0));
+function ask(){const q=R.qs[R.n];R.done=0;render(`<div class="card"><div class="top"><span>${LV[R.i].ic} Level ${R.i+1}</span><span id="hr">${hearts(R.lives)}</span></div><div class="bar"><i style="width:${R.n/R.qs.length*100}%"></i></div><small class="tag">${TL[q.t]} — Soal ${R.n+1} dari ${R.qs.length}</small><h2>${e(q.q)}</h2><div>${q.o.map((o,k)=>`<button class="opt" onclick="pick(${k})">${e(o[0])}</button>`).join('')}</div><div id="fb"></div></div>`)}
+function pick(k){if(R.done)return;R.done=1;const q=R.qs[R.n],ok=q.o[k][1];document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j][1])b.classList.add('ok');else if(j==k)b.classList.add('no')});
+if(ok){R.ok++;R.xp+=10;R.c+=5}else R.lives--;
+const last=R.n+1>=R.qs.length||(R.lives<1&&R.i<4);
+$('#hr').textContent=hearts(R.lives);
+$('#fb').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'✅ Benar! +10 XP, +5 koin':'❌ Belum tepat. Nyawa berkurang'}</b><p>${e(q.x)}</p><button class="btn" onclick="${last?'fin()':'R.n++;ask()'}">${last?'Lihat hasil misi':'Lanjut'}</button></div>`;
+$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function fin(){const i=R.i,L=LV[i],tot=R.qs.length,sc=Math.round(R.ok/tot*100),need=i<4?60:70,win=sc>=need&&(R.lives>0||i==4);
+S.xp+=R.xp;S.coins+=R.c;if(win){if(!S.clear[i]){S.xp+=20;S.coins+=20}S.clear[i]=1}S.best[i]=Math.max(S.best[i],sc);save();
+if(win){render(`<div class="card center"><div class="big">🎉</div><h2>MISI BERHASIL!</h2><p>Skor <b>${sc}</b> (minimal ${need}) — ${R.ok}/${tot} benar</p><p>+${R.xp} XP, +${R.c} koin, bonus misi +20 XP</p><div class="badge">${L.bi} Badge: ${L.bd}</div><br><button class="btn" onclick="${i<4?`story(${i+1})`:'reflect()'}">${i<4?'Lanjut ke Level '+(i+2):'Lanjut ke Refleksi'}</button><button class="btn alt" onclick="map()">Peta Misi</button></div>`);confetti()}
+else render(`<div class="card center"><div class="big">💔</div><h2>Misi belum berhasil</h2><p>${R.lives<1&&i<4?'Nyawamu habis.':'Skormu '+sc+', minimal '+need+'.'} Pelajari lagi materinya, lalu coba lagi.</p><button class="btn" onclick="quiz(${i})">Ulangi Level</button><button class="btn alt" onclick="story(${i})">Baca Materi</button><button class="btn alt" onclick="map()">Peta Misi</button></div>`)}
+function reflect(){render(`<div class="card"><h2>📝 Refleksi Pembelajaran</h2>${RQ.map((q,k)=>`<label for="r${k}">${k+1}. ${q}</label><textarea id="r${k}" rows="3">${e(S.refl[k]||'')}</textarea>`).join('')}<button class="btn" onclick="saveR()">SIMPAN REFLEKSI</button></div>`)}
+function saveR(){RQ.forEach((q,k)=>S.refl[k]=$('#r'+k).value.trim());save();toast('Refleksi tersimpan ✔️');result()}
+function result(){const avg=Math.round(S.best.reduce((a,b)=>a+b,0)/5),pr=avg>=90?'Earth Rescue Master':avg>=80?'Environmental Hero':avg>=70?'Nature Defender':'Keep Learning',n=S.clear.filter(Boolean).length;
+render(`<div class="card center"><div class="big">🌍</div><h1>Hasil Akhir</h1><h2>${e(S.name)}</h2><div class="pred">${pr}</div>
+<div class="stats"><div><b>${avg}</b>Total skor</div><div><b>${S.xp}</b>Total XP</div><div><b>${n}/5</b>Level selesai</div><div><b>${S.coins}</b>Koin</div></div>
+<div>${LV.map((L,i)=>`<span class="badge ${S.clear[i]?'':'off'}">${L.bi} ${L.bd}</span>`).join('')}</div>
+<p style="margin-top:12px">Total skor adalah rata-rata skor terbaik kelima level (${S.best.join(', ')}). ${n==5?'Kamu telah memahami pengertian, penyebab, dampak, dan penanggulangan pencemaran air, udara, dan tanah.':'Selesaikan semua level untuk menyelamatkan bumi.'}</p>
+${Object.keys(S.refl).length?'<div style="text-align:left"><h2>Refleksi</h2>'+RQ.map((q,k)=>S.refl[k]?`<p><b>${k+1}.</b> ${e(S.refl[k])}</p>`:'').join('')+'</div>':''}
+<button class="btn noprint" onclick="again()">MAIN LAGI</button><button class="btn alt noprint" onclick="print()">CETAK HASIL</button><button class="btn alt noprint" onclick="map()">Peta Misi</button></div>`);if(n==5)confetti()}
+function again(){S={name:S.name,xp:0,coins:0,best:[0,0,0,0,0],clear:[0,0,0,0,0],refl:{}};save();map()}
+S.name?map():intro();
+</script></body></html>
